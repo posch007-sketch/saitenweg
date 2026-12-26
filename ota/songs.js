@@ -29,6 +29,9 @@ n:`[C]E4 E4 F4 G4|[G]G4 F4 E4 D4|[C]C4 C4 D4 E4|[C]E4*1.5 D4*.5 [G]D4*2|[C]E4 E4
 [G]D4 D4 [C]E4 C4|[G]D4 E4*.5 F4*.5 [C]E4 C4|[G]D4 E4*.5 F4*.5 [C]E4 D4|[Am]C4 D4 [G]G3*2|[C]E4 E4 F4 G4|[G]G4 F4 E4 D4|[C]C4 C4 D4 E4|[G]D4*1.5 C4*.5 [C]C4*2`,
 l:'Freu- de, schö- ner Göt- ter- fun- ken, Toch- ter aus E- ly- si- um! Wir be- tre- ten feu- er- trun- ken, Himm- li- sche, dein Hei- lig- tum. Dei- ne Zau- ber bin- den _ wie- der, was die _ Mo- de streng ge- teilt; al- le Men- schen wer- den Brü- der, wo dein sanf- ter Flü- gel weilt.',
 tip:'Nur Töne auf den obersten zwei Saiten und einmal die leere G-Saite. Perfekt als erstes Lied.'},
+{id:'drei',t:'Drei-Töne-Lied',by:'Eigene Übung',g:'Volkslied',lv:1,key:'C',ts:4,bpm:80,st:'pop',
+n:`[G]B3 B3 C4*2|[G]B3 C4 D4*2|[G]D4 C4 B3 C4|[G]D4*2 B3*2|B3 B3 C4*2|B3 C4 D4*2|D4 C4 B3 C4|B3*4`,
+tip:'Nur die H-Saite: leer, 1. Bund, 3. Bund. Dein allererstes Lied.'},
 {id:'jakob',t:'Bruder Jakob',by:'Traditionell',g:'Volkslied',lv:1,key:'G',ts:4,bpm:96,st:'country',
 n:`[G]G3 A3 B3 G3|G3 A3 B3 G3|B3 C4 D4*2|B3 C4 D4*2|D4*.5 E4*.5 D4*.5 C4*.5 B3 G3|D4*.5 E4*.5 D4*.5 C4*.5 B3 G3|G3 D3 G3*2|G3 D3 G3*2`,
 l:'Bru- der Ja- kob, Bru- der Ja- kob, schläfst du noch? Schläfst du noch? Hörst du nicht die Glo- cken? Hörst du nicht die Glo- cken? Ding, dang, dong. Ding, dang, dong.',tip:'Nur ein Akkord. Ideal, um zum ersten Mal beim Begleiten zu singen.'},
@@ -126,8 +129,12 @@ const nameToMidi=s=>{const m=/^([A-G])(#?)(\d)$/.exec(s);if(!m)throw Error('Note
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const midiName=m=>SHARP[m%12]+(Math.floor(m/12)-1);
 function place(m){let b=null;for(let s=1;s<=6;s++){const f=m-OPEN[s-1];if(f>=0&&f<=12){const c=f<=4?f:20+f;if(!b||c<b.c)b={s,f,c}}}if(!b)throw Error('Lage '+m);return{s:b.s,f:b.f,m}}
-function chordNotes(c){const sh=CHORDS[c][0];return[...sh].map((x,i)=>x==='x'?null:{s:6-i,f:+x,m:OPEN[5-i]+ +x}).filter(Boolean)}
-const chordPcs=c=>[...new Set(chordNotes(c).map(n=>n.m%12))];
+// Leichte Fassungen: wenige Finger, nur dünne Saiten
+const EASY={C:['xxx010','xxx010'],G:['xx0003','xx0003'],G7:['xxx001','xxx001'],Em:['xxx000','xxx000'],E:['xxx100','xxx100'],E7:['xx0100','xx0100'],Am:['xxx210','xxx210'],A:['xxx220','xxx120'],A7:['xxx020','xxx020'],D:['xxx232','xxx132'],D7:['xxx212','xxx213'],Dm:['xxx231','xxx231'],F:['xxx211','xxx211'],Fmaj7:['xxx210','xxx210'],C7:['xxx310','xxx310'],Bm:['xxx432','xxx321'],B7:['xxx202','xxx102'],'F#m':['xxx222','xxx111']};
+let EASYON=false;
+const shape=(c,full)=>!full&&EASYON&&EASY[c]||CHORDS[c];
+function chordNotes(c,full){const sh=shape(c,full)[0];return[...sh].map((x,i)=>x==='x'?null:{s:6-i,f:+x,m:OPEN[5-i]+ +x}).filter(Boolean)}
+const chordPcs=(c,full)=>[...new Set(chordNotes(c,full).map(n=>n.m%12))];
 function expand(S){
  if(S.arp)return S.arp.split('|').map((p,pi,all)=>p.split(' ').map(c=>{const N=chordNotes(c),by=s=>N.find(n=>n.s===s),b=N[0];
    if(pi===all.length-1)return `[${c}]`+N.map(n=>`${n.s}/${n.f}`).join('+')+'*3';
@@ -168,4 +175,4 @@ function compile(S){
  const min=Math.min(...notes.map(n=>n.d));
  return hideC(S,{notes,bars,ch,len:b+shift,min,txt:[],nomel:false,left:ly?ly.length-li:0,noly:ly?notes.filter(n=>!n.r).length-li:0})}
 const ALL=[...SONGS,...EX],byId=Object.fromEntries(ALL.map(s=>[s.id,s]));
-if(typeof module!=='undefined')module.exports={SONGS,EX,ALL,CHORDS,RHYTHMS,compile,chordNotes,chordPcs,OPEN,midiName};
+if(typeof module!=='undefined')module.exports={EASY,shape,SONGS,EX,ALL,CHORDS,RHYTHMS,compile,chordNotes,chordPcs,OPEN,midiName};

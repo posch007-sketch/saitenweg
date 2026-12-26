@@ -51,7 +51,7 @@ const AU={ctx:null,cache:{},vol:{mel:.8,beg:.55,dr:.6,klick:.0},
  stopAll(){for(const s of this.live){try{s.stop()}catch(e){}}this.live.clear()},
  note(m,t,d=1.5,v=.7,bus='mel',rate=1){const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf(m);s.playbackRate.value=rate;t=Math.max(t||0,c.currentTime);
   g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(.05,d-.05));g.gain.linearRampToValueAtTime(0,t+d+.06);s.connect(g).connect(this[bus]);this._s(s,t,d+.1)},
- strum(ch,t,dir='D',d=1.2,v=.32,bus='beg',cap=0){let N=chordNotes(ch);if(dir==='U')N=N.slice(-3).reverse();N.forEach((n,i)=>this.note(n.m+cap,t+i*.011,d,v,bus))},
+ strum(ch,t,dir='D',d=1.2,v=.32,bus='beg',cap=0){let N=chordNotes(ch,true);if(dir==='U')N=N.slice(-3).reverse();N.forEach((n,i)=>this.note(n.m+cap,t+i*.011,d,v,bus))},
  kick(t,v=1){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(this.dr);this._s(o,t,.24)},
  hiss(t,v,fr,len,type='highpass'){const c=this.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type=type;f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(this.dr);this._s(s,t,len+.02)},
  snare(t,v=.7){this.hiss(t,v,1800,.16);const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=190;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(this.dr);this._s(o,t,.1)},

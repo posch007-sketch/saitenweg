@@ -12,7 +12,7 @@ const TR={
  list(p){return Object.keys(this.d.k).filter(k=>k.startsWith(p))},
  // Ein Durchgang: hits aus dem Player, nur Takte [a,z)
  take(P,a=0,z=1e9){const c=P.c,sid=P.S.id;let H=0,T=0;const mark=[];
-  if(P.opt.chords){let pv=null;for(const x of c.ch){if(x.b<a-.01||x.b>=z-.01){pv=null;continue}const h=P.hits.get('c'+x.b)?1:0;T++;H+=h;mark.push(['c:'+x.c,h]);if(pv&&pv.c!==x.c&&pv.h)mark.push(['w:'+[pv.c,x.c].sort().join('-'),h]);pv={c:x.c,h}}}
+  if(P.opt.chords){let pv=null;for(const x of c.ch){if(x.b<a-.01||x.b>=z-.01){pv=null;continue}const h=P.hits.get('c'+x.b)?1:0;T++;H+=h;mark.push(['c:'+x.c,h]);if(EASYON)mark.pop();if(pv&&pv.c!==x.c&&pv.h&&!EASYON)mark.push(['w:'+[pv.c,x.c].sort().join('-'),h]);pv={c:x.c,h}}}
   else for(const n of c.notes){if(n.r||n.t<a-.01||n.t>=z-.01)continue;const h=P.hits.get(n.i)?1:0;T++;H+=h;if(n.p.length===1)mark.push(['n:'+n.p[0].m,h])}
   // Fast nichts gehört heißt Technikproblem, nicht Spielfehler
   if(T<2||H/T<.12)return false;const g={};for(const[k,h]of mark){(g[k]=g[k]||[0,0])[0]+=h;g[k][1]++}for(const k in g)this.see(k,g[k][0]/g[k][1]);
