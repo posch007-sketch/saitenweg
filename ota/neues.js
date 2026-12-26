@@ -1,0 +1,8 @@
+'use strict';
+/* Versionen, neueste zuerst. v = Version, d = Datum, t = Änderungen in einfachen Worten, w = Kennungen erledigter Wünsche.
+   Bei jedem Update oben einen Eintrag ergänzen. */
+const NEWS=[
+{v:'1.2',d:'2026-12-26',t:['Jammen: Tonleitern in jeder Tonart auf dem Griffbrett, dazu eine Band.','Nachspielen trainiert dein Gehör, „Saiten ziehen“ zeigt dein Bending live an.','Schleifen lassen sich Takt für Takt einstellen.','Beim Begleiten bewertet die App jetzt auch deinen Anschlag im Takt.','Nachschlagen: Grifftabelle mit weiteren Lagen, Töne auf dem Griffbrett, Zeichenerklärung, Kapodaster-Helfer, Erste Hilfe und Lexikon.','Alle Akkorde in jeder Tonart, mehr Stimmungen, Kammerton, Klick und Liedsuche.','Android: Updates kommen ab jetzt von selbst über das Internet.','Behoben: Die Liedfilter lagen auf dem Handy übereinander.'],w:[]},
+{v:'1.1',d:'2026-12-26',t:['Dein Trainer lernt jetzt mit: Er merkt sich, was hakt, und baut es zum richtigen Zeitpunkt wieder ein.','Knackstellen: Die schwierigsten Takte kommen von selbst in den Tagesplan.','Tempo, Übungsdauer und Mikrofon-Empfindlichkeit passen sich an.','Unter „Dein Trainer“ kannst du Wünsche und Probleme melden.'],w:[]},
+{v:'1.0',d:'2026-12-26',t:['Erste Ausgabe'],w:[]}];
+if(typeof module!=='undefined')module.exports={NEWS};
