@@ -37,26 +37,39 @@ function pluck(m,sr,sec=2.2,bright=.55){const f=m2f(m),P=sr/f,n=Math.floor(P-.5)
 if(typeof module!=='undefined')module.exports={pitch,chroma,chordScore,fit,pluck,m2f,f2m};
 
 /* ---- Audio-Ausgabe ---- */
-const AU={ctx:null,cache:{},vol:{mel:.8,beg:.55,dr:.6,kl:1},split:false,
+const AU={ctx:null,cache:{},vol:{mel:.8,beg:.55,dr:.6,ba:.6,kl:1},K:null,laedt:false,split:false,
  async on(){if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C({latencyHint:'interactive'});const c=this.ctx;
    this.out=c.createDynamicsCompressor();this.out.threshold.value=-10;this.out.connect(c.destination);
-   this.mp=c.createStereoPanner();this.kp=c.createStereoPanner();this.mg=c.createGain();this.mp.connect(this.mg).connect(this.out);this.kp.connect(this.mg);this.teile();for(const k of['mel','beg','dr','kl']){this[k]=c.createGain();this[k].gain.value=this.vol[k];this[k].connect(k==='kl'?this.kp:this.mp)}
-   const nb=c.createBuffer(1,c.sampleRate*.4,c.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;this.noise=nb}
+   this.mp=c.createStereoPanner();this.kp=c.createStereoPanner();this.mg=c.createGain();this.mp.connect(this.mg).connect(this.out);this.kp.connect(this.mg);this.teile();for(const k of['mel','beg','dr','ba','kl']){this[k]=c.createGain();this[k].gain.value=this.vol[k];this[k].connect(k==='kl'?this.kp:this.mp)}
+   const nb=c.createBuffer(1,c.sampleRate*.4,c.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;this.noise=nb;this.lade()}
   if(this.ctx.state!=='running'){try{await Promise.race([this.ctx.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}}return this.ctx},
  teile(){if(this.mp){this.mp.pan.value=this.split?1:0;this.kp.pan.value=this.split?-1:0;this.mg.gain.value=this.split?1:Math.SQRT2}},
  set(k,v){this.vol[k]=v;if(this[k])this[k].gain.setTargetAtTime(v,this.ctx.currentTime,.02)},
+ // Echte Aufnahmen nachladen; bis dahin (oder wenn es scheitert) spielt der einfache Klang
+ async lade(){if(this.K||this.laedt)return;this.laedt=true;try{if(!window.KLANG)await new Promise((r,j)=>{const s=document.createElement('script');s.src='klang.js';s.onload=r;s.onerror=j;document.head.append(s)});
+   const K={},c=this.ctx;for(const g in KLANG){K[g]={};for(const n in KLANG[g]){const u=Uint8Array.from(atob(KLANG[g][n]),x=>x.charCodeAt(0)),b=await new Promise((r,j)=>{const p=c.decodeAudioData(u.buffer,r,j);if(p&&p.catch)p.catch(j)}),x=b.getChannelData(0);
+     // Vorlauf der Datei überspringen, Lautheit angleichen
+     let p=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>p)p=a}let on=0;while(on<x.length&&Math.abs(x[on])<p*.05)on++;const N=Math.min(x.length-on,Math.floor(b.sampleRate*.3));let e=0;for(let i=on;i<on+N;i++)e+=x[i]*x[i];K[g][n]={b,off:Math.max(0,on/b.sampleRate-.002),g:g==='d'?.9/p:.15/Math.sqrt(e/N||1)}}}
+   for(const g of'eab')K[g].l=Object.keys(K[g]).map(Number).sort((a,b)=>a-b);this.K=K;window.KLANG=null}catch(e){this.laedt=false}},
+ art:'e',
+ _k(g,m){const l=this.K[g].l;let n=l[0];for(const x of l)if(Math.abs(x-m)<=Math.abs(n-m))n=x;return[this.K[g][n],Math.pow(2,(m-n)/12)]},
  get lag(){const c=this.ctx;return c?Math.min(.3,(c.outputLatency||c.baseLatency||.02)):0},
  buf(m){if(!this.cache[m]){const d=pluck(m,this.ctx.sampleRate),b=this.ctx.createBuffer(1,d.length,this.ctx.sampleRate);b.copyToChannel(d,0);this.cache[m]=b}return this.cache[m]},
  live:new Set(),
  _s(src,t,dur){this.live.add(src);src.onended=()=>this.live.delete(src);src.start(t);if(dur)src.stop(t+dur)},
  stopAll(){for(const s of this.live){try{s.stop()}catch(e){}}this.live.clear()},
- note(m,t,d=1.5,v=.7,bus='mel',rate=1){const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf(m);s.playbackRate.value=rate;t=Math.max(t||0,c.currentTime);
-  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(.05,d-.05));g.gain.linearRampToValueAtTime(0,t+d+.06);s.connect(g).connect(this[bus]);this._s(s,t,d+.1)},
+ note(m,t,d=1.5,v=.7,bus='mel',rate=1){const c=this.ctx,s=c.createBufferSource(),g=c.createGain();t=Math.max(t||0,c.currentTime);let k=null;if(this.K&&this.art!=='s'){let q;[k,q]=this._k(bus==='ba'?'b':this.art==='a'||bus==='beg'?'a':'e',m);s.buffer=k.b;rate*=q;v*=k.g}else s.buffer=this.buf(m);s.playbackRate.value=rate;
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(.05,d-.05));g.gain.linearRampToValueAtTime(0,t+d+.06);s.connect(g).connect(this[bus]);if(k){this.live.add(s);s.onended=()=>this.live.delete(s);s.start(t,k.off);s.stop(t+d+.1)}else this._s(s,t,d+.1)},
+ probe(n,t,v){const k=this.K.d[n],c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=k.b;g.gain.value=v*k.g;s.connect(g).connect(this.dr);this.live.add(s);s.onended=()=>this.live.delete(s);s.start(Math.max(t,c.currentTime),k.off)},
+ get echt(){return this.K&&this.art!=='s'},
+ // Basston zu Schlag i eines Rhythmus: Halbtöne über dem Grundton oder null; n = Taktnummer
+ bassTon(r,i,ch,n){const q=i/r.res,m=/m(?!aj)/.test(ch)?3:4,f5=/5$/.test(ch),k=r.k[i]==='x';if(r.id==='rnr'||r.id==='blues')return i%r.res?null:[0,f5?7:m,7,f5?12:9][q];if(r.beats===3)return i?null:n%2?7:0;if(r.id==='country')return q===0?0:q===2?7:null;return k?(q>=2&&n%2&&i===r.k.lastIndexOf('x')?7:0):null},
+ bass(ch,h,t,d,v=.8,cap=0){let b=28+(((SHARP.indexOf(/^[A-G]#?/.exec(ch)[0])-4)%12)+12)%12;this.note(b+h+cap-(b+h+cap>45?12:0),t,Math.min(2.2,d),v,'ba')},
  strum(ch,t,dir='D',d=1.2,v=.32,bus='beg',cap=0){let N=chordNotes(ch,true);if(dir==='U')N=N.slice(-3).reverse();N.forEach((n,i)=>this.note(n.m+cap,t+i*.011,d,v,bus))},
- kick(t,v=1){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(this.dr);this._s(o,t,.24)},
+ kick(t,v=1){if(this.echt)return this.probe('kick',t,v*1.1);const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(this.dr);this._s(o,t,.24)},
  hiss(t,v,fr,len,type='highpass'){const c=this.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type=type;f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(this.dr);this._s(s,t,len+.02)},
- snare(t,v=.7){this.hiss(t,v,1800,.16);const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=190;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(this.dr);this._s(o,t,.1)},
- hat(t,v=.22){this.hiss(t,v,7500,.045)},
+ snare(t,v=.7){if(this.echt)return this.probe(v<.3?'ghost':'snare',t,v<.3?v*2.4:v*1.1);this.hiss(t,v,1800,.16);const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=190;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(this.dr);this._s(o,t,.1)},
+ hat(t,v=.22){if(this.echt)return this.probe('hat',t,v*2);this.hiss(t,v,7500,.045)},
  click(t,hi){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=hi?1760:1175;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(this.kl);this._s(o,t,.06)},
  ding(){const c=this.ctx;if(!c)return;const t=c.currentTime;[76,80,83,88].forEach((m,i)=>this.note(m,t+i*.09,.9,.4))},
  drums(r,i,t){const a=r.k[i],s=r.s[i],h=r.h[i];if(a==='x')this.kick(t,.9);if(s==='x')this.snare(t,.6);else if(s==='o')this.snare(t,.16);if(h==='x')this.hat(t,i%r.res?.14:.24)}};
