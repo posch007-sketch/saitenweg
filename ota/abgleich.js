@@ -36,7 +36,7 @@ async function agHole(){let j;try{j=await agRuf(`${agPfad()}/contents/${AG.datei
  const t=j.content&&j.encoding==='base64'?new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))):await agRuf(`${agPfad()}/contents/${AG.datei}`,{roh:1});
  let d;try{d=JSON.parse(t);if(d.v!==1||typeof d.days!=='object'||!d.days||typeof d.set!=='object')throw 0}catch(e){throw new AgFehler(2,'Der Stand bei GitHub ist beschädigt. Es wurde nichts überschrieben.')}
  return{sha:j.sha,d}}
-const agStoert=()=>!$('#player').hidden||!!$('.sheet')||!!ses||RH.on||MIC.on||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName);
+const agStoert=()=>document.body.classList.contains('bue')||!$('#player').hidden||!!$('.sheet')||!!ses||RH.on||MIC.on||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName);
 function agUebernimm(d,erst){const alt=S,fern={...d,own:agLieder(d.own)},vor=agKern(agRein(S));
  // Bei Gleichstand gilt der Stand bei GitHub. Ein frisch verbundenes Gerät übernimmt die Einstellungen der anderen.
  const n=merge(fern,erst?{...S,at:0}:S);n.at=Math.max(n.at,erst?0:S.at);for(const k of AGDEV)if(alt[k]!==undefined)n[k]=alt[k];else delete n[k];for(const k of AGSET)if(alt.set[k]!==undefined)n.set[k]=alt.set[k];

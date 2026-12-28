@@ -2,6 +2,7 @@
 /* Versionen, neueste zuerst. v = Version, d = Datum, t = Änderungen in einfachen Worten, w = Kennungen erledigter Wünsche.
    Bei jedem Update oben einen Eintrag ergänzen. */
 const NEWS=[
+{v:'1.7',d:'2026-12-28',t:['Setlisten: Lieder in eine Reihenfolge bringen, mit Tempo, Durchgängen und Notizen. Zu finden unter Lieder.','Bühnenansicht: große Schrift auf Schwarz, der Text läuft mit, nach jedem Lied steht das nächste bereit. Meldungen und Updates warten bis nach dem Auftritt.','Klick, Band oder stumm. Auf Wunsch der Klick links und die Musik rechts.','Fußpedal und Tastatur steuern auch die Bühne.'],w:[]},
 {v:'1.6',d:'2026-12-28',t:['Gitarre einrichten: In zwei Minuten stellt sich die App auf deine Gitarre, deinen Verstärker und dein Gerät ein.','Freihändig üben: Zupf zweimal die tiefe E-Saite, und das Lied startet oder geht weiter.','Schwere Stellen wiederholt die App von selbst etwas langsamer. Hörst du auf zu spielen, macht sie Pause.','Bluetooth-Fußpedal: vor für Start und Pause, zurück für einen Takt zurück.','Behoben: In einer Schleife zählten Akkorde nicht als getroffen.'],w:[]},
 {v:'1.5',d:'2026-12-27',t:['Gleicher Lernstand auf allen Geräten, ganz ohne Einrichten: läuft jetzt über deine App-Zentrale zu Hause.','Ein neues Gerät übernimmt deinen Fortschritt beim ersten Öffnen von selbst.'],w:[]},
 {v:'1.4',d:'2026-12-27',t:['Geräte abgleichen: Handy und Tablet haben auf Wunsch immer denselben Lernstand, über deinen eigenen privaten GitHub-Speicher. Einrichten unter Mehr, Einstellungen.'],w:[]},

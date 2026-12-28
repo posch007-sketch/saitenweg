@@ -5,7 +5,7 @@ const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(
 let dnum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const NATIVE=window.Geraet||null;
 /* ---------- Spielstand ---------- */
-const FRESH=()=>({v:1,set:{min:15,h:true,lat:.12,hp:false,look:'auto',stage:0,rem:''},days:{},les:{},song:{},ex:{},sw:{},fb:0,mis:{},ses:{},own:{},del:{},tr:{},start:{},wish:[],err:[],ready:false,at:0});
+const FRESH=()=>({v:1,set:{min:15,h:true,lat:.12,hp:false,look:'auto',stage:0,rem:''},days:{},les:{},song:{},ex:{},sw:{},fb:0,mis:{},ses:{},own:{},del:{},tr:{},start:{},sl:{},sdel:{},wish:[],err:[],ready:false,at:0});
 let S=FRESH(),SET=S.set;
 function load(){try{const x=JSON.parse(localStorage.getItem('saitenweg')||'null');if(x&&x.v){S={...FRESH(),...x,set:{...FRESH().set,...x.set}}}}catch(e){}SET=S.set;regOwn()}
 function regOwn(){for(const i in S.own)byId[i]=S.own[i]}
@@ -17,7 +17,7 @@ async function pushCloud(){if(pushing){again=true;return}pushing=true;try{await 
 // Stände von zwei Geräten zusammenführen: nichts geht verloren
 function merge(a,b){const n=a.at>=b.at?a:b,o=n===a?b:a,r=JSON.parse(JSON.stringify({...FRESH(),...n}));const mx=(k,f)=>{for(const i in o[k]||{})r[k][i]=r[k][i]==null?o[k][i]:f(r[k][i],o[k][i])};
  mx('days',Math.max);mx('start',Math.min);mx('les',Math.min);mx('sw',Math.max);mx('mis',Math.max);mx('ses',Math.max);for(const k of['song','ex'])mx(k,(x,y)=>({s:Math.max(x.s||0,y.s||0),r:Math.max(x.r||0,y.r||0),n:Math.max(x.n||0,y.n||0),at:Math.max(x.at||0,y.at||0)}));
- for(const i in o.own||{})if(!r.own[i]||(o.own[i].ed||0)>(r.own[i].ed||0))r.own[i]=JSON.parse(JSON.stringify(o.own[i]));r.del={...o.del,...n.del};for(const i in r.del)delete r.own[i];
+ for(const i in o.own||{})if(!r.own[i]||(o.own[i].ed||0)>(r.own[i].ed||0))r.own[i]=JSON.parse(JSON.stringify(o.own[i]));r.sdel={...o.sdel,...n.sdel};{const w={};for(const x of[o.sl,n.sl])for(const i in x||{}){const l=x[i];if(!r.sdel[i]&&l&&Array.isArray(l.it)&&(!w[i]||(l.ed||0)>=(w[i].ed||0)))w[i]=JSON.parse(JSON.stringify(l))}r.sl=w}r.del={...o.del,...n.del};for(const i in r.del)delete r.own[i];
  {const A=o.tr||{},B=r.tr=r.tr||{};for(const k of['k','r'])B[k]={...A[k],...B[k]};for(const i in A.k||{})if((A.k[i].at||0)>(B.k[i].at||0)||A.k[i].at===B.k[i].at&&A.k[i].n>B.k[i].n)B.k[i]={...A.k[i]};const m={};for(const x of[...(A.ses||[]),...(B.ses||[])]){const y=m[x.d];m[x.d]=y?{...x,ok:Math.max(x.ok,y.ok),s:Math.max(x.s,y.s)}:x}B.ses=Object.values(m).sort((x,y)=>x.d<y.d?-1:1).slice(-60);const l={};for(const x of[...(A.log||[]),...(B.log||[])])l[x.d+x.t]=x;B.log=Object.values(l).sort((x,y)=>x.d<y.d?-1:1).slice(-40);r.wdel={...o.wdel,...n.wdel};const w={};for(const x of[...(o.wish||[]),...(n.wish||[])])if(!r.wdel[x.id])w[x.id]=x;r.wish=Object.values(w)}
  for(const k of['fb','ohr','bend'])r[k]=Math.max(a[k]||0,b[k]||0);r.ready=a.ready||b.ready;r.set={...FRESH().set,...o.set,...n.set};return r}
 async function initCloud(){if(NATIVE||!window.claude||!claude.use)return;try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const doc=db.doc('data/users/'+id+'/stand');const sn=await doc.get();if(sn.metadata&&sn.metadata.fromCache)return;
@@ -31,7 +31,7 @@ let toT;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on'
 const stars=n=>`<span class="stars" aria-label="${n} von 3 Sternen">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 const stage=()=>{let s=SET.stage;while(s<9&&LESSONS.filter(l=>l.st===s).every(l=>S.les[l.id]))s++;return s};
 const nextLesson=()=>LESSONS.find(l=>l.st>=SET.stage&&!S.les[l.id])||null;
-const look=()=>{const d=SET.look==='dark'||SET.look==='auto'&&(document.documentElement.dataset.theme==='dark'||document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.look=d?'dark':'light';if(P){P.col=null;P.redraw()}};
+const look=()=>{const d=document.body.classList.contains('bue')||SET.look==='dark'||SET.look==='auto'&&(document.documentElement.dataset.theme==='dark'||document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.look=d?'dark':'light';if(P){P.col=null;P.redraw()}};
 const mics=c=>`<button class="mic ${c||''} ${MIC.on?'on':''}" data-mic><i></i><span>${MIC.on?(MIC.usb?'Gitarre verbunden':'Hört zu'):c==='sheetmic'?'Zuhören':'Zuhören einschalten'}</span></button>`;
 function vol(){if(P){P.mute=!!(P.el&&!MIC.usb&&!SET.hp);if(P.el)P.el.muted=!PV.org}const sp=MIC.on&&!MIC.usb&&!SET.hp;const m=PV.mel&&!sp,b=PV.beg&&!sp;if(AU.ctx){AU.set('mel',m?.8:0);AU.set('beg',b?.55:0);AU.set('dr',PV.dr?(sp?.35:.6):0)}else{AU.vol.mel=m?.8:0;AU.vol.beg=b?.55:0;AU.vol.dr=PV.dr?.6:0}}
 const PV={org:true,mel:true,beg:true,dr:true};
@@ -45,7 +45,7 @@ setInterval(()=>{const act=!document.hidden&&(P&&P.play||RH.on||SWT.on||MIC.on&&
 let cur={v:'heute'},hist=[];const V={};
 const TABS=[['heute','Heute'],['lieder','Lieder'],['stimmen','Stimmen'],['rhythmus','Rhythmus'],['mehr','Mehr']];
 function go(v,a,back){if(cur.off)cur.off();if(!back&&(cur.v!==v||cur.a!==a))hist.push([cur.v,cur.a]);if(TABS.some(t=>t[0]===v)&&!back)hist=v==='heute'?[]:[['heute']];cur={v,a};render();$('#main').scrollTop=0}
-function render(){if(cur.off){cur.off();cur.off=null}const r=V[cur.v](cur.a);$('#main').innerHTML=(ses?sesHtml():KU.out&&cur.v!=='kurs'?kBar():'')+r;const tab=TABS.some(t=>t[0]===cur.v)?cur.v:({neu:'lieder',lied:'lieder',kurs:'heute'}[cur.v]||'mehr');$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-go="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${IC[k]}${n}</button>`).join('');const i=V[cur.v].init;if(i)i(cur.a)}
+function render(){if(cur.off){cur.off();cur.off=null}const r=V[cur.v](cur.a);$('#main').innerHTML=(ses?sesHtml():KU.out&&cur.v!=='kurs'?kBar():'')+r;const tab=TABS.some(t=>t[0]===cur.v)?cur.v:({neu:'lieder',lied:'lieder',setlisten:'lieder',setliste:'lieder',kurs:'heute'}[cur.v]||'mehr');$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-go="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${IC[k]}${n}</button>`).join('');const i=V[cur.v].init;if(i)i(cur.a)}
 function back(){if(cur.v==='kurs'&&!$('.sheet')&&$('#player').hidden){if(KU.s>0){KU.s--;render();return true}hist=[];go('heute',null,true);return true}if($('.sheet')){closeSheet();return true}if(!$('#player').hidden){closePlayer();return true}if(hist.length){const h=hist.pop();go(h[0],h[1],true);return true}if(cur.v!=='heute'){go('heute',null,true);return true}return false}
 window.App={back,teilen(n,t,b){takeShared(n,t,b)},hide(){P&&P.pause();RH.stop()}};
 const sheet=(h,cl)=>{$('#sheet').innerHTML=`<div class="sheet" ${cl?'':'data-dim'}><div role="dialog" aria-modal="true">${h}</div></div>`};const closeSheet=()=>{$('#sheet').innerHTML=''};

@@ -43,7 +43,7 @@ function lpUi(){const e=$('#lpr');if(!e)return;const l=P&&P.opt.loop;e.hidden=!l
 ACT.lpm=x=>{const[k,d]=x.split(','),B=P.c.bars,l=P.opt.loop;let a=B.findIndex(b=>Math.abs(b.b-l[0])<.01),z=B.findIndex(b=>Math.abs(b.e-l[1])<.01);if(k==='a')a=Math.max(0,Math.min(z,a+ +d));else z=Math.max(a,Math.min(B.length-1,z+ +d));const pl=P.play;P.pause();P.opt.loop=[B[a].b,B[z].e];P.pos=B[a].b;P.hits.clear();P.redraw();pui();if(pl)P.start()};
 /* Bildschirm wach halten (Browser), Android macht das selbst */
 let wl=null;async function awake(on){if(NATIVE||!navigator.wakeLock)return;try{if(on&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
-setInterval(()=>{const u=!document.hidden&&(P&&P.play||RH.on||MIC.on||ses);if(!!u!==!!wl)awake(!!u)},4000);
+setInterval(()=>{const u=!document.hidden&&(P&&P.play||RH.on||MIC.on||ses||document.body.classList.contains('bue'));if(!!u!==!!wl)awake(!!u)},4000);
 /* Gehör im Tagesplan */
 const plan1=plan;plan=function(){const r=plan1();if(TR.on&&TR.min()>=15&&dnum()%3===0&&stage()>=2){const i=r.findIndex(x=>x.t==='Finger aufwärmen');if(i>=0)r[i]={k:'v',a:stage()>=9&&dnum()%2?'bend':'ohr',t:stage()>=9&&dnum()%2?'Ausdruck üben':'Gehör trainieren',d:stage()>=9&&dnum()%2?'Saiten ziehen':'Kurze Melodien nachspielen',m:r[i].m}}return r};
 const runStep1=runStep;runStep=function(){const p=ses.p[ses.i];if(p.k!=='v')return runStep1();ses.t0=S.days[day()]||0;if(!$('#player').hidden)closePlayer(true);go(p.a)};
