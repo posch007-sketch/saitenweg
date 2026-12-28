@@ -70,9 +70,10 @@ const MIC={on:false,want:false,usb:false,name:'',level:0,f:0,midi:null,cents:0,c
   catch(e){if(id)return this.start();this.err=e.name==='NotFoundError'?'Kein Mikrofon gefunden.':'Das Mikrofon ist nicht freigegeben. Erlaube es für diese App bzw. Seite und tippe erneut.';this.say();return false}
   if(!id){const u=await this.find();const cur=this.st.getAudioTracks()[0].getSettings().deviceId;if(u&&u.deviceId!==cur){this.st.getTracks().forEach(t=>t.stop());return this.start(u.deviceId)}}
   const tr=this.st.getAudioTracks()[0];this.name=tr.label||'Mikrofon';this.usb=this.isUsb(this.name);
-  const c=AU.ctx;this.src=c.createMediaStreamSource(this.st);this.an=c.createAnalyser();this.an.fftSize=8192;this.src.connect(this.an);
+  const c=AU.ctx;this.src=c.createMediaStreamSource(this.st);this.an=c.createAnalyser();this.an.fftSize=8192;this.vg=c.createGain();this.src.connect(this.vg).connect(this.an);this.setGain(this.kal?this.kal():1);
   this.big=new Float32Array(8192);this.on=true;this.want=true;tr.onended=()=>{if(this.on){this.stop();if(this.want)setTimeout(()=>this.want&&this.start(),600)}};
   this.say();if(!this.tick)this.loop();return true},
+ gain:1,setGain(g){this.gain=g;if(this.vg)this.vg.gain.value=g},
  isUsb:l=>/usb|interface|irig|scarlett|focusrite|rocksmith|guitar|gitarre|line.?in|behringer|steinberg|yamaha|audient|motu|presonus|boss|zoom|headset|kopfh/i.test(l)&&!/webcam|camera/i.test(l),
  async find(){try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId!=='default'&&x.deviceId!=='communications');return d.find(x=>this.isUsb(x.label)&&!/headset|kopfh/i.test(x.label))||null}catch(e){return null}},
  stop(keep){if(this.amp)this.ampOff();if(this.st)this.st.getTracks().forEach(t=>{t.onended=null;t.stop()});if(this.src)try{this.src.disconnect()}catch(e){}this.st=null;this.on=false;this.midi=null;this.level=0;if(!keep){this.want=false;this.say()}},

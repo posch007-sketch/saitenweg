@@ -58,14 +58,14 @@ class Player{
   for(;this.si/R.res<Math.min(ah,end-.001);this.si++){const i=((this.si%(R.beats*R.res))+R.beats*R.res)%(R.beats*R.res),b=this.si/R.res,t=T(b);if(same&&!this.S.nod)AU.drums(R,i,t);else if(!same&&this.si%R.res===0)AU.hat(t,.2);
    const d=this.sa(R,i);const c=this.chordAt(b);if(c&&!this.S.ex&&!this.S.arp&&!this.S.boogie&&!this.S.rom&&same){if(d==='D'||d==='U')AU.strum(c.c,t,d,.9*spb,.28,'beg',this.S.capo||0)}}}
  loopF(){const f=()=>{if(!this.play)return;if(this.opt.wait&&!this.el)this.stepWait();else{const end=this.opt.loop?this.opt.loop[1]:this.c.len;this.sched();this.pos=this.time()-AU.lag*this.bpm/60;if(this.pos<this.p0&&this.run===0)this.pos=this.p0-(this.p0-this.pos);this.judge();
-    if(this.pos>=end){if(this.opt.loop){this.run++;this.onLoop&&this.onLoop(this.part(this.opt.loop));if(this.el){this.el.currentTime=Math.max(0,this.b2s(this.opt.loop[0]));this.ar=null}this.t0+=(this.opt.loop[1]-this.p0)*60/this.bpm;this.p0=this.opt.loop[0];for(const n of this.c.notes)if(n.t>=this.p0-.001&&n.t<end)this.hits.delete(n.i);if(this.opt.chords)for(const c of this.c.ch)this.hits.delete('c'+c.b);this.seek()}else{this.finish();return}}}
+    if(this.pos>=end){if(this.opt.loop){this.run++;this.onLoop&&this.onLoop(this.partL());if(this.el){this.el.currentTime=Math.max(0,this.b2s(this.opt.loop[0]));this.ar=null}this.t0+=(this.opt.loop[1]-this.p0)*60/this.bpm;this.p0=this.opt.loop[0];for(const n of this.c.notes)if(n.t>=this.p0-.001&&n.t<end)this.hits.delete(n.i);if(this.opt.chords)for(const c of this.c.ch)this.hits.delete('c'+c.b);this.seek()}else{this.finish();return}}}
    this.draw();this.raf=requestAnimationFrame(f)};cancelAnimationFrame(this.raf);this.raf=requestAnimationFrame(f)}
  finish(){this.play=false;if(this.el)this.el.pause();this.pos=this.c.len;this.draw();this.onState&&this.onState();this.onEnd&&this.onEnd(this.stats())}
  match(n){const pcs=[...new Set(n.p.map(p=>p.m%12))];if(n.p.length>1){if(MIC.midi!=null&&!n.p.some(p=>(p.m-MIC.midi)%12===0))return false;return fit(MIC.chord(),pcs)>.62}
   return MIC.midi!=null&&MIC.clar>.8&&Math.abs(MIC.cents)<=50&&(MIC.midi===n.p[0].m||MIC.midi===n.p[0].m+12)}
  // Wartemodus: Musik steht, bis der richtige Ton neu angeschlagen wurde
  stepWait(){const N=this.c.notes,end=this.opt.loop?this.opt.loop[1]:this.c.len;const t=performance.now(),dt=Math.min(.05,(t-this.last)/1000);this.last=t;let n=N[this.wi];
-  if(!n||n.t>=end-.001){this.pos+=dt*this.bpm/60*1.2;if(this.pos>=end){if(this.opt.loop){this.onLoop&&this.onLoop(this.part(this.opt.loop));this.pos=this.opt.loop[0];for(const x of N)if(x.t>=this.pos-.001&&x.t<end)this.hits.delete(x.i);this.wi=N.findIndex(x=>!x.r&&x.t>=this.pos-.01)}else this.finish()}return}
+  if(!n||n.t>=end-.001){this.pos+=dt*this.bpm/60*1.2;if(this.pos>=end){if(this.opt.loop){this.onLoop&&this.onLoop(this.partL());this.pos=this.opt.loop[0];for(const x of N)if(x.t>=this.pos-.001&&x.t<end)this.hits.delete(x.i);this.wi=N.findIndex(x=>!x.r&&x.t>=this.pos-.01)}else this.finish()}return}
   if(this.pos<n.t){this.pos=Math.min(n.t,this.pos+Math.max(dt*this.bpm/60*1.4,(n.t-this.pos)*.16))}
   if(n.t-this.pos<.35){this.waitN=n;if(MIC.on&&MIC.onset>this.wt+.02&&performance.now()/1000-MIC.onset>.03&&this.match(n)){this.hit(n)}
    else if(MIC.on&&MIC.onset>this.wt+.02&&performance.now()/1000-MIC.onset>.25&&MIC.midi!=null&&!this.match(n)){this.wrong=MIC.midi;this.wrT=performance.now();if(this.wo!==MIC.onset){this.wo=MIC.onset;this.wc=(this.wc||0)+1;this.miss=(this.miss||0)+1}}}}
@@ -82,6 +82,7 @@ class Player{
   // eigene Verzögerung herausrechnen: der Versatz mit den meisten Treffern
   let best=0;for(let s=0;s<=.3;s+=.01){const n=this.st.filter(t=>Math.abs(near(t-s))<.07).length;if(n>best)best=n}return best/this.st.length}
  stats(){const rh=this.rhythm();const bars=this.c.bars.map((b,i)=>({i,...this.opt.chords?this.partC(b):this.part([b.b,b.e])}));const h=bars.reduce((a,b)=>a+b.h,0),t=bars.reduce((a,b)=>a+b.t,0);const o=this.off.slice().sort((a,b)=>a-b);return{rh,acc:t?h/t:0,h,t,bars,judged:MIC.on&&!this.mute||this.opt.wait,off:o.length>5?o[o.length>>1]:null}}
+ partL(){const[a,z]=this.opt.loop;if(!this.opt.chords)return this.part([a,z]);let h=0,t=0;for(const c of this.c.ch)if(c.b>=a-.001&&c.b<z-.001){t++;if(this.hits.get('c'+c.b))h++}return{h,t}}
  partC(b){let h=0,t=0;for(const c of this.c.ch)if(c.b>=b.b-.001&&c.b<b.e-.001){t++;if(this.hits.get('c'+c.b))h++}return{h,t}}
  redraw(){if(this.c&&!this.play)requestAnimationFrame(()=>this.draw())}
  draw(){const g=this.g,{W,H,k,ppb,x0,c,S}=this;if(!W)return;g.setTransform(this.d,0,0,this.d,0,0);const C=this.col||(this.col={bg:css('--sheet'),ink:css('--ink'),dim:css('--dim'),line:css('--line'),blue:css('--blue'),hot:css('--hot'),ok:css('--ok'),soft:css('--soft')});
@@ -126,7 +127,7 @@ class Player{
   g.textAlign='center';g.font=`650 ${12*k}px Archivo,sans-serif`;g.fillStyle=C.dim;['E',SET.h?'H':'B','G','D','A','E'].forEach((t,i)=>g.fillText(t,9*k,yT+i*ts+4*k));
   if(H-yL>150*k)this.board(yL+34*k,Math.min(H-yL-46*k,210*k));
   // Vorzähler
-  if(this.play&&!this.opt.wait&&this.pos<this.p0-.02&&this.run===0){const n=Math.ceil(this.p0-this.pos-.02);g.fillStyle=C.hot;g.font=`800 ${76*k}px Archivo,sans-serif`;g.fillText(this.cnt-n+1,W*.62,yS+3.6*sp)}
+  if(this.play&&!this.opt.wait&&this.pos<this.p0-.02&&this.run===0){const n=Math.min(this.cnt,Math.ceil(this.p0-this.pos-.02));g.fillStyle=C.hot;g.font=`800 ${76*k}px Archivo,sans-serif`;g.fillText(this.cnt-n+1,W*.62,yS+3.6*sp)}
   if(this.opt.wait&&this.play&&this.wrong!=null&&performance.now()-this.wrT<900){g.font=`700 ${15*k}px Archivo,sans-serif`;g.fillStyle=C.hot;g.textAlign='left';const wn=this.waitN;g.fillText('Du spielst '+dispNote(this.wrong)+', gesucht: '+(wn?dispNote(wn.p[0].m):''),x0+24*k,16*k)}
  }
  // Griffbrett: jetzt gefüllt, gleich als Ring

@@ -2,6 +2,7 @@
 /* Versionen, neueste zuerst. v = Version, d = Datum, t = Änderungen in einfachen Worten, w = Kennungen erledigter Wünsche.
    Bei jedem Update oben einen Eintrag ergänzen. */
 const NEWS=[
+{v:'1.6',d:'2026-12-28',t:['Gitarre einrichten: In zwei Minuten stellt sich die App auf deine Gitarre, deinen Verstärker und dein Gerät ein.','Freihändig üben: Zupf zweimal die tiefe E-Saite, und das Lied startet oder geht weiter.','Schwere Stellen wiederholt die App von selbst etwas langsamer. Hörst du auf zu spielen, macht sie Pause.','Bluetooth-Fußpedal: vor für Start und Pause, zurück für einen Takt zurück.','Behoben: In einer Schleife zählten Akkorde nicht als getroffen.'],w:[]},
 {v:'1.5',d:'2026-12-27',t:['Gleicher Lernstand auf allen Geräten, ganz ohne Einrichten: läuft jetzt über deine App-Zentrale zu Hause.','Ein neues Gerät übernimmt deinen Fortschritt beim ersten Öffnen von selbst.'],w:[]},
 {v:'1.4',d:'2026-12-27',t:['Geräte abgleichen: Handy und Tablet haben auf Wunsch immer denselben Lernstand, über deinen eigenen privaten GitHub-Speicher. Einrichten unter Mehr, Einstellungen.'],w:[]},
 {v:'1.3',d:'2026-12-26',t:['Neuer Einsteigerkurs: In 12 kleinen Schritten von der ersten Saite bis zum ersten Lied. Die App zeigt, spielt vor und hört zu.','Akkorde mit einem Finger: C und G klappen sofort. Umschaltbar zwischen „Leicht“ und „Voll“.','Jeder Griff Finger für Finger, mit Angabe, welche Saiten du anschlägst.','Akkord-Fahrplan: welche Akkorde zuerst und welche Lieder damit gehen.','Updates spielen sich auf der Startseite von selbst ein.'],w:[]},
